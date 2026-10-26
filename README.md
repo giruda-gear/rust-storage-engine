@@ -127,3 +127,12 @@ Time complexity: O(log n) instead of O(n).
 `assert!()` — panics if the condition is false.
 
 `usize` — used for indexes and sizes.
+
+### DAY 7 — Disk-backed Pages
+`as_bytes()` to expose page data as &[u8].
+
+`Page::from_bytes()` to reconstruct a page.
+
+Read saved page data using `fs::read()`.
+
+Verified persistence across separate program runs.

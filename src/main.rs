@@ -1,3 +1,8 @@
+use std::env;
+use std::fs;
+use std::fs::{File, read};
+use std::io::Write;
+
 const PAGE_SIZE: usize = 4096; // 4kb
 // u32 = 4 bytes / 8 bit = 1 byte
 const PAGE_ID_OFFSET: usize = 0; // offset 0..4
@@ -151,19 +156,47 @@ impl Page {
             self.write_entry(index + 1, key, value);
         }
     }
+
+    fn as_bytes(&self) -> &[u8] {
+        &self.data
+    }
+
+    fn from_bytes(bytes: &[u8]) -> Self {
+        assert_eq!(bytes.len(), PAGE_SIZE);
+
+        let mut data = [0; PAGE_SIZE];
+        data.copy_from_slice(bytes);
+
+        Self { data }
+    }
 }
 
 fn main() {
-    let mut page = Page::new(1);
+    let args: Vec<String> = env::args().collect();
 
-    for i in 0..Page::max_entries() {
-        page.insert(i as u32, 1 * 100 as u32);
+    match args.get(1).map(String::as_str) {
+        Some("write") => {
+            let mut page = Page::new(1);
+
+            page.insert(10, 100);
+            page.insert(20, 200);
+
+            let mut file = File::create("page.dat").unwrap();
+            file.write_all(page.as_bytes()).unwrap();
+
+            print!("Page saved!")
+        }
+        Some("read") => {
+            let bytes = fs::read("page.dat").unwrap();
+            let page = Page::from_bytes(&bytes);
+
+            println!("Page ID: {}", page.id());
+            println!("Key count: {}", page.key_count());
+            println!("Key 10: {:?}", page.get(10));
+            println!("Key 20: {:?}", page.get(20));
+        }
+        _ => {
+            println!("Usage: cargo run -- <write|read>");
+        }
     }
-
-    page.insert(10, 9999);
-    println!("Updated key 10: {:?}", page.get(10));
-    println!("Key count after update: {}", page.key_count());
-
-    // Test inserting a new key when full
-    page.insert(999, 9990);
 }

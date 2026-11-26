@@ -156,22 +156,27 @@ Verified persistence across separate program runs.
 
 ### DAY 8 — Page Storage
 
-#### Rust Modules
+**Rust Modules**
 
 mod — declares modules.
 use — imports modules and items.
 pub — controls visibility between modules.
 crate — refers to the crate root.
 
-#### Error Handling
+**Error Handling**
+
 ```rust
 match storage.write_page(&page) {
     Ok(value) => value,
     Err(e) => return Err(e.into()),
 }
 ```
+
 `Result<T, E>` — is Rust's way of returning either success `(Ok(T))` or failure `(Err(E))`.
 
-`?` operator — propagates errors to the calling function.
+`?` operator — only works inside functions that return `Result` (or `Option`).
 
+**Why this is better than unwrap()?**
 
+`unwrap()` panics on error (crashing with a stack trace). 
+With `?`, errors propagate up as normal values, so the caller decides what to do: handle, log, or exit cleanly.

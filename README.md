@@ -1,4 +1,5 @@
 ### Page API Layers
+
 ```text
 High-level page API
 ────────────────────
@@ -19,8 +20,11 @@ Raw storage
 ────────────────────
 data: [u8; 4096]
 ```
+
 ---
+
 ### DAY 1 — Integer ↔ Bytes
+
 ```text
                   WRITE
 42u32
@@ -52,6 +56,7 @@ data: [u8; 4096]
   ▼
 42u32
 ```
+
 **Rust Perspective**
 
 `&[u8]` and `[u8; 4]` are different types, so `try_into()` is needed for the conversion.
@@ -63,6 +68,7 @@ There is no `u32` on disk. There are only bytes interpreted according to the byt
 ---
 
 ### DAY 2 — PAGE HEADER
+
 ```text
 offset
  0             4            8            12           16
@@ -74,8 +80,11 @@ offset
       42             1            10            100
     page ID      key count        key          value
 ```
+
 ---
+
 ### DAY 3 — Fixed-size Entries
+
 ```text
 0           4           8                  16                 24
 │           │           │                   │                  │
@@ -85,8 +94,11 @@ offset
 └───────────┴───────────┴─────────┴─────────┴─────────┴─────────┘
                         └──── entry 0 ──────┘└──── entry 1 ─────┘
 ```
+
 ---
+
 ### DAY 4 — Key-Value Insert & Lookup
+
 **usize**
 
 same size as a pointer on the target architecture.
@@ -101,10 +113,12 @@ A value that may or may not exist.
 `fn get(&self, key: u32) -> Option<u32>`
 
 Some(0) → found, value = 0
-None    → not found
+None → not found
 
 ---
+
 ### DAY 5 — Sorted Entries & Binary Search
+
 `find_insert_position()` — find where a new key belongs
 
 `shift_right()` — move entries to make room
@@ -117,18 +131,21 @@ Search sorted entries by repeatedly dividing the search range in half.\
 Time complexity: O(log n) instead of O(n).
 
 ### DAY 6 — Page Capacity
+
 **Maximum capacity**: (Page size[4096] - Header[8]) / 8 = 511 entries
 
 #### Capacity & Boundary Checks
-* Check page capacity before inserting a new key.
-* Update existing keys even when the page is full.
-* Validate entry indexes before reading or writing.
+
+- Check page capacity before inserting a new key.
+- Update existing keys even when the page is full.
+- Validate entry indexes before reading or writing.
 
 `assert!()` — panics if the condition is false.
 
 `usize` — used for indexes and sizes.
 
 ### DAY 7 — Disk-backed Pages
+
 `as_bytes()` to expose page data as &[u8].
 
 `Page::from_bytes()` to reconstruct a page.
@@ -136,3 +153,25 @@ Time complexity: O(log n) instead of O(n).
 Read saved page data using `fs::read()`.
 
 Verified persistence across separate program runs.
+
+### DAY 8 — Page Storage
+
+#### Rust Modules
+
+mod — declares modules.
+use — imports modules and items.
+pub — controls visibility between modules.
+crate — refers to the crate root.
+
+#### Error Handling
+```rust
+match storage.write_page(&page) {
+    Ok(value) => value,
+    Err(e) => return Err(e.into()),
+}
+```
+`Result<T, E>` — is Rust's way of returning either success `(Ok(T))` or failure `(Err(E))`.
+
+`?` operator — propagates errors to the calling function.
+
+
